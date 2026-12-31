@@ -1,4 +1,5 @@
 # DataCamp Course Catalog Scraper & Curriculum Analytics
+[![DOI](https://zenodo.org/badge/github/1515819910.svg)](https://doi.org/10.5281/zenodo.25840676)
 
 ## 1. Objective
 End-to-end reproducible data engineering and exploratory analytics pipeline designed to harvest, normalize, and analyze metadata across the **DataCamp** course catalog (\(N = 796\) courses). The repository outputs schema-validated datasets (`CSV`/`XLSX`) alongside publication-grade visualizations (300 DPI) for educational data mining and curriculum taxonomy modeling.
@@ -94,6 +95,7 @@ python -m src.analytics
   author = {EL KHOU, Mohamed Nizar},
   title = {{DataCamp Course Catalog Scraper & Curriculum Analytics}},
   url = {https://github.com/Nizar4Data/DataCamp-courses-scraper},
+  doi = {10.5281/zenodo.25840676},
   year = {2026}
 }
 ```
