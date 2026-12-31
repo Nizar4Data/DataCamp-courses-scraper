@@ -60,6 +60,14 @@ Raw exports (`datacamp_courses.csv`, `datacamp_courses.xlsx`) enforce a strict 9
 ### Core Technologies & Domain Coverage
 ![Top 15 Technologies in Course Titles](reports/figures/04_top_technologies.png)
 
+### Key Quantitative Findings ($N = 796$)
+
+* **Pedagogical Skew Toward Intermediate Curricula**: The catalog is heavily anchored in **Intermediate** (~405 courses, ~51%) and **Basic** (~306 courses, ~38%) modules, while **Advanced** specialization accounts for a smaller share (~85 courses, ~11%). Median estimated completion duration scales progressively from **~2.5 hours** (`Basic`) to **~4.0 hours** (`Intermediate` and `Advanced`), with notable multi-hour outliers (>15 hours) concentrated in the `Intermediate` tier.
+* **High Rating Compression & Engagement Dynamics**: Learner evaluations exhibit strong upward compression, clustering almost exclusively between **4.7** and **4.8** across four orders of magnitude in review volume ($10^1$ to $>7 \times 10^4$ reviews). High-volume flagship courses ($>10^4$ reviews) are predominantly `Basic` foundational tracks, whereas extreme ratings (`4.9`–`5.0`) occur primarily in low-sample, specialized `Intermediate` modules ($<200$ reviews).
+* **Aggressive Catalog Maintenance & Curriculum Refresh**: Over **59% of the catalog** (~475 courses) underwent revision in **2026**, and more than **88%** was updated between **2024 and 2026**, reflecting rapid curriculum adaptation while legacy pre-2022 content represents less than 2% of active offerings.
+* **Programming Dominance & Generative AI Expansion**: **Python** (~130 courses) and **R** (~112 courses) remain the primary pillars of course titles, followed by a sharp rise in **AI** (~70 courses) and dedicated **Claude** (~16 courses) modules—surpassing traditional BI and database title mentions such as **Power BI** (~31), **SQL** (~28), and **Tableau** (~16).
+
+
 ## 5. Execution
 
 ```bash
