@@ -1,25 +1,29 @@
-# DataCamp Course Catalog Scraper: Deterministic Extraction via TLS Fingerprinting
+# DataCamp Course Catalog Scraper & Curriculum Analytics
 
 ## 1. Objective
-Reproducible ingestion pipeline to harvest, parse, and serialize metadata across the **DataCamp** course catalog (N ≈ 796 courses) into normalized `CSV` and `XLSX` datasets for educational data mining and longitudinal curriculum analysis.
+End-to-end reproducible data engineering and exploratory analytics pipeline designed to harvest, normalize, and analyze metadata across the **DataCamp** course catalog (\(N = 796\) courses). The repository outputs schema-validated datasets (`CSV`/`XLSX`) alongside publication-grade visualizations (300 DPI) for educational data mining and curriculum taxonomy modeling.
 
 ## 2. Pipeline Architecture
-Standard HTTP clients (`requests`) and headless browsers (`Playwright`) trigger WAF blocks via JA3/JA4 TLS fingerprint inspection. This pipeline executes deterministic extraction without browser runtime overhead:
+Standard HTTP clients (`requests`) and headless browsers (`Playwright`) trigger WAF blocks via JA3/JA4 TLS fingerprint inspection. This pipeline executes deterministic extraction and quantitative analysis without browser runtime overhead:
 
-1. **Discovery (`collect_course_urls`)**: Sequential traversal of `/courses-all?page={n}` with set-based URL deduplication.
-2. **Extraction (`parse_course_page`)**: Chrome TLS fingerprint impersonation (`curl_cffi`) coupled with `BeautifulSoup4` parsing anchored on invariant `data-testid` attributes.
+1. **Discovery (`fetch_catalog_course_urls`)**: Sequential traversal of `/courses-all?page={n}` with set-based URL deduplication.
+2. **Extraction (`parse_course_details`)**: Chrome TLS fingerprint impersonation (`curl_cffi`) coupled with `BeautifulSoup4` parsing anchored on invariant `data-testid` and `data-trackid` attributes.
+3. **Quantitative Analytics (`run_analytics`)**: Feature engineering (`rating_num`, `reviews_num`, `duration_hours`, `updated_year`, `description_words`) and automated figure generation (`matplotlib`/`seaborn`).
 
 ```text
 DataCamp-courses-scraper/
 ├── data/
 │   ├── raw/                  # Timestamped raw exports (git-ignored)
-│   └── processed/            # Deduplicated, schema-validated datasets
+│   └── processed/            # Deduplicated & enriched datasets (N = 796)
 ├── notebooks/
-│   └── exploration.ipynb     # Interactive validation & EDA
+│   └── exploration.ipynb     # Interactive validation & extraction notebook
+├── reports/
+│   └── figures/              # Publication-grade 300 DPI visualizations
 ├── src/
 │   ├── __init__.py
 │   ├── config.py             # Endpoints, latency bounds, DOM selectors
-│   └── scraper.py            # Ingestion, parsing, and serialization logic
+│   ├── scraper.py            # Ingestion, parsing, and serialization logic
+│   └── analytics.py          # Feature engineering & visualization pipeline
 ├── .gitignore
 ├── CITATION.cff              # CFF 1.2.0 citation metadata
 ├── LICENSE                   # MIT License
@@ -28,41 +32,59 @@ DataCamp-courses-scraper/
 ```
 
 ## 3. Data Schema & DOM Anchors
-Output files (`datacamp_courses.csv`, `datacamp_courses.xlsx`) enforce a strict 9-column schema:
+Raw exports (`datacamp_courses.csv`, `datacamp_courses.xlsx`) enforce a strict 9-column schema, extended with 5 numeric features in `datacamp_courses_enriched.csv`:
 
-| Field | Type | DOM Anchor / Parsing Rule | Sample Value |
+| Field | Type | DOM Anchor / Feature Engineering Rule | Sample Value |
 | :--- | :--- | :--- | :--- |
 | `Title` | `str` | Primary `<h1>` node text | `Introduction to Python` |
 | `Level` | `category` | Parent `<span>` text of `<svg data-testid="skill-tag-indicator-*">` | `Basic` |
-| `Duration` | `str` | Course duration metadata badge | `1 hr - 3 hr` |
-| `Rating` | `str` | Aggregate rating badge text | `4.8+` |
-| `Reviews` | `str` | Evaluation count string | `11,837 reviews` |
-| `Updated` | `str` | Curriculum revision timestamp string | `Updated 11/2026` |
+| `Duration` | `str` | Course duration metadata badge (`duration_hours` midpoint) | `1 hr - 3 hr` |
+| `Rating` | `str` | Aggregate rating anchor (`rating_num` float) | `4.8+` |
+| `Reviews` | `str` | Evaluation count anchor (`reviews_num` int) | `11,841 reviews` |
+| `Updated` | `str` | Curriculum revision string (`updated_year` int) | `Updated 11/2026` |
 | `Summary` | `str` | Header introductory abstract | `Master the basics of data analysis with Python in just three hours.` |
-| `Description` | `str` | Full syllabus body under `Course Description` | `An Introduction to Python Python has grown to become the market leader in programming languages and the language of choice for data analysts and data scientists...` |
+| `Description` | `str` | Full syllabus body under `Course Description` (`description_words` int) | `An Introduction to Python Python has grown to become the market leader in programming languages and the language of choice for data analysts and data scientists...` |
 | `URL` | `str` | Canonical course URL (primary key) | `https://datacamp.com/courses/intro-to-python-for-data-science` |
 
-## 4. Execution
+## 4. Exploratory Data Analysis & Visualizations ($N = 796$)
+
+### Pedagogical Taxonomy & Course Duration
+![Catalog Distribution by Skill Level and Duration](reports/figures/01_level_and_duration.png)
+
+### Learner Engagement (Rating vs. Review Volume)
+![Learner Rating vs Review Volume](reports/figures/02_engagement_scatter.png)
+
+### Catalog Freshness & Maintenance Timeline
+![Catalog Freshness by Revision Year](reports/figures/03_catalog_freshness.png)
+
+### Core Technologies & Domain Coverage
+![Top 15 Technologies in Course Titles](reports/figures/04_top_technologies.png)
+
+## 5. Execution
 
 ```bash
 git clone https://github.com/Nizar4Data/DataCamp-courses-scraper
 cd DataCamp-courses-scraper
 python -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
+
+# 1. Run full-catalog extraction (set COURSE_LIMIT = None in src/config.py)
 python -m src.scraper
+
+# 2. Run quantitative preprocessing & generate 300 DPI figures
+python -m src.analytics
 ```
-*(Set `COURSE_LIMIT = None` in `src/config.py` for full-catalog ingestion.)*
 
-## 5. Governance & Constraints
+## 6. Governance & Constraints
 * **Rate Limiting**: Uniform random jitter (`time.sleep(random.uniform(1.0, 2.2))`) between requests.
-* **Scope**: Strictly non-commercial and independent research and quantitative curriculum analysis.
-* **DOM Coupling**: Bound to DataCamp's `data-testid` schema at collection time; front-end updates require selector adjustments in `src/config.py`.
+* **Scope**: Strictly non-commercial, independent research and quantitative curriculum analysis.
+* **DOM Coupling**: Bound to DataCamp's `data-testid` and `data-trackid` schema at collection time; front-end updates require selector adjustments in `src/config.py`.
 
-## 6. Citation
+## 7. Citation
 ```bibtex
 @software{Nizar4Data_DataCampScraper2026,
   author = {EL KHOU, Mohamed Nizar},
-  title = {{DataCamp Course Catalog Scraper: Deterministic Extraction via TLS Fingerprinting}},
+  title = {{DataCamp Course Catalog Scraper & Curriculum Analytics}},
   url = {https://github.com/Nizar4Data/DataCamp-courses-scraper},
   year = {2026}
 }
