@@ -1,10 +1,10 @@
 cff-version: 1.2.0
-message: "If you use this software or methodology in your research, please cite it as below."
+message: "If you use this software, dataset, or methodology in your research, please cite it as below."
 authors:
   - family-names: "EL KHOU"
     given-names: "Mohamed Nizar"
-title: "DataCamp Course Catalog Scraper: Deterministic Extraction via TLS Fingerprinting"
-version: 1.0.0
+title: "DataCamp Course Catalog Scraper & Curriculum Analytics"
+version: 1.1.0
 date-released: 2026-12-31
 url: "https://github.com/Nizar4Data/DataCamp-courses-scraper"
 repository-code: "https://github.com/Nizar4Data/DataCamp-courses-scraper"
@@ -13,5 +13,6 @@ keywords:
   - web-scraping
   - tls-fingerprinting
   - educational-data-mining
+  - curriculum-analytics
   - datacamp
   - python
