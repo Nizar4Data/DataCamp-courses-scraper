@@ -221,3 +221,12 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# --- Project Specific (Data & OS) ---
+# Ignore raw scraped data exports while keeping folder structure
+data/raw/*
+!data/raw/.gitkeep
+
+# OS generated files
+.DS_Store
+Thumbs.db
